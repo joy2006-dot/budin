@@ -64,24 +64,35 @@ function draw() {
 }
 
 // ----------------------------------------
-// 4. 資料處理
+// 4. 資料處理 (已修正)
 // ----------------------------------------
 function processQuizData() {
     // 遍歷 CSV 中的每一行
     for (let row of quizData.rows) {
+        let options = [
+            row.get('OptionA'),
+            row.get('OptionB'),
+            row.get('OptionC'),
+            row.get('OptionD')
+        ];
+        
+        let answerLabel = row.get('Answer').trim().toUpperCase(); // 獲取 'A', 'B', 'C', 或 'D'
+        let correctOptionText = '';
+
+        // *** 偵錯修復: 將答案標籤 ('A','B'...) 轉換為實際的選項文字 ***
+        if (answerLabel === 'A') correctOptionText = options[0];
+        else if (answerLabel === 'B') correctOptionText = options[1];
+        else if (answerLabel === 'C') correctOptionText = options[2];
+        else if (answerLabel === 'D') correctOptionText = options[3];
+        // *******************************************************************
+        
         let q = {
             question: row.get('Question'),
-            options: [
-                row.get('OptionA'),
-                row.get('OptionB'),
-                row.get('OptionC'),
-                row.get('OptionD')
-            ],
-            answer: row.get('Answer')
+            options: options,
+            answer: correctOptionText // 現在 answer 儲存的是選項的文字
         };
         questions.push(q);
     }
-    // console.log(questions); // (除錯用) 檢查題目是否正確載入
 }
 
 // ----------------------------------------
@@ -336,14 +347,17 @@ function mousePressed() {
 }
 
 // ----------------------------------------
-// 8. 輔助函式
+// 8. 輔助函式 (已修正)
 // ----------------------------------------
 
 // 檢查答案
 function checkAnswer(selectedIndex, clickX, clickY) {
     let q = questions[currentQuestionIndex];
     let selectedOption = q.options[selectedIndex];
-    let isCorrect = (selectedOption === q.answer);
+    
+    // *** 偵錯修復: 比較用戶選擇的選項文字與處理過的正確答案文字 ***
+    let isCorrect = (selectedOption === q.answer); 
+    // ***************************************************************
 
     if (isCorrect) {
         score++;
